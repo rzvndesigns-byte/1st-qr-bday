@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scan Me 🎁</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Pacifico&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  font-family:'Poppins', sans-serif;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(-45deg,#ff6b9d,#ffd700,#ff8fab,#ffb3ff);
+  background-size:400% 400%;
+  animation:gradientShift 12s ease infinite;
+  overflow-x:hidden;
+  padding:20px;
+}
+
+@keyframes gradientShift{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+.card{
+  backdrop-filter:blur(15px);
+  background:rgba(255,255,255,0.2);
+  border:2px solid rgba(255,255,255,0.3);
+  border-radius:30px;
+  padding:35px 25px;
+  text-align:center;
+  width:100%;
+  max-width:420px;
+  color:white;
+  box-shadow:0 25px 70px rgba(0,0,0,0.25);
+  animation:fadeIn 1s ease;
+  position:relative;
+  z-index:2;
+  max-height:90vh;
+  overflow-y:auto;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(30px) scale(0.95);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+
+h1{
+  font-family:'Pacifico', cursive;
+  font-size:2.2rem;
+  margin-bottom:10px;
+  text-shadow:2px 2px 10px rgba(0,0,0,0.2);
+}
+
+.subtitle{
+  font-weight:300;
+  font-size:1rem;
+  margin-bottom:25px;
+  opacity:0.95;
+  line-height:1.5;
+}
+
+.instruction{
+  background:rgba(255,255,255,0.25);
+  padding:12px 18px;
+  border-radius:15px;
+  margin-bottom:18px;
+  font-size:0.9rem;
+  font-weight:500;
+  border:1px solid rgba(255,255,255,0.3);
+  line-height:1.5;
+}
+
+#loader{
+  margin:25px 0;
+  font-size:1.1rem;
+  font-weight:500;
+  opacity:0.9;
+  animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+  0%,100%{opacity:0.5;transform:scale(1);}
+  50%{opacity:1;transform:scale(1.05);}
+}
+
+#qrcode{
+  margin:20px auto;
+  padding:15px;
+  background:white;
+  border-radius:20px;
+  display:inline-block;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  opacity:0;
+  transform:scale(0.8);
+  transition:all 0.5s ease;
+}
+
+#qrcode.show{
+  opacity:1;
+  transform:scale(1);
+}
+
+#qrcode canvas{
+  display:block;
+  margin:0 auto;
+}
+
+button{
+  margin-top:12px;
+  padding:12px 24px;
+  border:none;
+  border-radius:30px;
+  background:white;
+  color:#ff4d6d;
+  font-weight:600;
+  font-size:0.95rem;
+  cursor:pointer;
+  transition:0.3s;
+  box-shadow:0 5px 20px rgba(255,255,255,0.3);
+}
+
+button:hover{
+  transform:translateY(-3px) scale(1.05);
+  box-shadow:0 10px 30px rgba(255,255,255,0.5);
+}
+
+button:active{
+  transform:translateY(-1px) scale(1.02);
+}
+
+.reveal-container{
+  opacity:0;
+  transform:translateY(20px);
+  transition:all 0.6s ease;
+  margin-top:20px;
+  pointer-events:none;
+}
+
+.reveal-container.show{
+  opacity:1;
+  transform:translateY(0);
+  pointer-events:auto;
+}
+
+.reveal-container p{
+  font-size:1.1rem;
+  font-weight:500;
+  margin-bottom:12px;
+  text-shadow:1px 1px 5px rgba(0,0,0,0.2);
+}
+
+.secret{
+  opacity:0;
+  transform:scale(0.9);
+  transition:all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  margin-top:20px;
+  background:white;
+  color:#ff4d6d;
+  padding:25px;
+  border-radius:20px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.2);
+  pointer-events:none;
+}
+
+.secret.show{
+  opacity:1;
+  transform:scale(1);
+  pointer-events:auto;
+}
+
+.secret p{
+  line-height:1.8;
+  font-size:1rem;
+}
+
+.heart{
+  position:fixed;
+  font-size:25px;
+  animation:float 7s linear infinite;
+  opacity:0.6;
+  pointer-events:none;
+  z-index:1;
+}
+
+@keyframes float{
+  from{transform:translateY(100vh) rotate(0deg);opacity:0.6;}
+  to{transform:translateY(-100px) rotate(360deg);opacity:0;}
+}
+
+.hidden{
+  display:none !important;
+}
+
+@media(max-width:600px){
+  body{padding:15px;}
+  h1{font-size:1.8rem;}
+  .subtitle{font-size:0.95rem;margin-bottom:20px;}
+  .card{padding:30px 20px;max-height:92vh;}
+  .instruction{font-size:0.85rem;padding:10px 15px;}
+  button{padding:11px 22px;font-size:0.9rem;}
+  .secret{padding:20px;font-size:0.95rem;}
+  .reveal-container p{font-size:1rem;}
+  #qrcode{padding:12px;margin:15px auto;}
+}
+
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Scan Me 🎁</h1>
+  <p class="subtitle">A special message is waiting for you...</p>
+
+  <!-- QR View -->
+  <div id="qrView">
+    <div class="instruction">🎉 Scan the QR code or copy the link below, then open it in your browser to reveal your surprise 🎁</div>
+    <div id="loader">Preparing your birthday gift... 🎁</div>
+    <div id="qrcode"></div>
+    <button onclick="copyLink()">Copy Link Instead 🔗</button>
+  </div>
+
+  <!-- Reveal Prompt -->
+  <div class="reveal-container" id="revealBox">
+    <p>🎉 You unlocked your surprise... 🎁</p>
+    <button onclick="openSecret()">Tap to Reveal 🎂</button>
+  </div>
+
+  <!-- Secret Message -->
+  <div class="secret" id="secretMessage">
+    <p>
+      <strong>"For I know the plans I have for you, declares the Lord, plans for welfare and not for evil, to give you a future and a hope."</strong><br>
+      <em>— Jeremiah 29:11</em><br><br>
+      🎉🎂✨<br><br>
+      <strong>Happy 19th Birthday my dear sister, Shalom!</strong><br><br>
+      May this year bring you endless blessings, joy, and beautiful memories! 🎁💖
+    </p>
+  </div>
+</div>
+
+<script>
+
+// ============================================
+// CONFIGURATION
+// ============================================
+const qrContainer = document.getElementById("qrcode");
+const loader = document.getElementById("loader");
+const qrView = document.getElementById("qrView");
+const revealBox = document.getElementById("revealBox");
+const secretMessage = document.getElementById("secretMessage");
+
+const baseURL = window.location.href.split("#")[0];
+const secretURL = baseURL + "#secret";
+
+// ============================================
+// INITIALIZE PAGE
+// ============================================
+function initializePage() {
+  const hasSecretHash = window.location.hash === "#secret";
+  
+  if (hasSecretHash) {
+    showRevealPrompt();
+  } else {
+    showQRCode();
+  }
+}
+
+// ============================================
+// SHOW QR CODE
+// ============================================
+function showQRCode() {
+  setTimeout(() => {
+    loader.classList.add("hidden");
+    qrContainer.classList.add("show");
+    
+    new QRCode(qrContainer, {
+      text: secretURL,
+      width: 200,
+      height: 200,
+      colorDark: "#ff4d6d",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  }, 1500);
+}
+
+// ============================================
+// SHOW REVEAL PROMPT
+// ============================================
+function showRevealPrompt() {
+  qrView.classList.add("hidden");
+  setTimeout(() => revealBox.classList.add("show"), 300);
+}
+
+// ============================================
+// OPEN SECRET MESSAGE
+// ============================================
+function openSecret() {
+  revealBox.classList.remove("show");
+  setTimeout(() => {
+    secretMessage.classList.add("show");
+    createHeartBurst();
+  }, 400);
+}
+
+// ============================================
+// COPY LINK
+// ============================================
+function copyLink() {
+  navigator.clipboard.writeText(secretURL).then(() => {
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = "✓ Copied!";
+    btn.style.background = "#4caf50";
+    btn.style.color = "white";
+    
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.style.background = "white";
+      btn.style.color = "#ff4d6d";
+    }, 2000);
+  }).catch(() => {
+    alert("Link copied! Share the surprise 🎉\n\n" + secretURL);
+  });
+}
+
+// ============================================
+// FLOATING HEARTS
+// ============================================
+function createFloatingHeart() {
+  const heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML = ['🎂','🎉','🎁','🎈','✨'][Math.floor(Math.random()*5)];
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.fontSize = (Math.random() * 15 + 20) + "px";
+  heart.style.animationDuration = (Math.random() * 3 + 5) + "s";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 8000);
+}
+
+function createHeartBurst() {
+  for (let i = 0; i < 15; i++) {
+    setTimeout(createFloatingHeart, i * 100);
+  }
+}
+
+setInterval(createFloatingHeart, 1200);
+
+// ============================================
+// START
+// ============================================
+initializePage();
+
+window.addEventListener("hashchange", () => location.reload());
+
+</script>
+
+</body>
+</html>
